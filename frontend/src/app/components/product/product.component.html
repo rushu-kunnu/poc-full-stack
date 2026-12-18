@@ -1,1 +1,155 @@
-<p>product works!</p>
+<section class="product-page">
+  <div class="page-header">
+    <div>
+      <h1>Products</h1>
+      <p class="subtitle">ER table: PRODUCT · Endpoint: http://localhost:5001/products</p>
+    </div>
+    <div class="toolbar">
+      <input
+        type="search"
+        class="search-input"
+        placeholder="Search name, category, description..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+      />
+      <button type="button" class="btn-secondary" (click)="loadProducts()" [disabled]="loading()">
+        Reload
+      </button>
+    </div>
+  </div>
+
+  @if (canManageProducts()) {
+    <form class="product-form" (ngSubmit)="saveProduct()">
+      <h2>{{ editingId() !== null ? 'Edit Product' : 'Add Product' }}</h2>
+
+      <div class="grid">
+        <label class="field">
+          <span>Name</span>
+          <input type="text" name="name" [ngModel]="name()" (ngModelChange)="name.set($event)" required />
+        </label>
+
+        <label class="field">
+          <span>Category ID</span>
+          <input
+            type="text"
+            name="categoryId"
+            [ngModel]="categoryId()"
+            (ngModelChange)="categoryId.set($event)"
+          />
+        </label>
+
+        <label class="field">
+          <span>Price</span>
+          <input
+            type="number"
+            name="price"
+            min="0"
+            step="0.01"
+            [ngModel]="price()"
+            (ngModelChange)="price.set($event)"
+          />
+        </label>
+
+        <label class="field">
+          <span>Stock Quantity</span>
+          <input
+            type="number"
+            name="stockQuantity"
+            min="0"
+            step="1"
+            [ngModel]="stockQuantity()"
+            (ngModelChange)="stockQuantity.set($event)"
+          />
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Description</span>
+        <textarea
+          name="description"
+          rows="2"
+          [ngModel]="description()"
+          (ngModelChange)="description.set($event)"
+        ></textarea>
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Saving...' : (editingId() !== null ? 'Update Product' : 'Add Product') }}
+        </button>
+        @if (editingId() !== null) {
+          <button type="button" class="btn-secondary" (click)="cancelEdit()" [disabled]="saving()">
+            Cancel
+          </button>
+        }
+      </div>
+    </form>
+  }
+
+  @if (statusMessage(); as msg) {
+    <p class="msg-ok" role="status">{{ msg }}</p>
+  }
+  @if (errorMessage(); as err) {
+    <p class="msg-err" role="alert">{{ err }}</p>
+  }
+
+  @if (loading()) {
+    <p class="msg-info">Loading products...</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="product-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Seller</th>
+            @if (canManageProducts()) {
+              <th>Actions</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of filteredProducts(); track item.id) {
+            <tr>
+              <td>{{ item.id }}</td>
+              <td>
+                <strong>{{ item.name }}</strong>
+                @if (item.description) {
+                  <div class="desc">{{ item.description }}</div>
+                }
+              </td>
+              <td>{{ item.categoryId }}</td>
+              <td>{{ item.price | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td>{{ item.stockQuantity }}</td>
+              <td>{{ item.sellerId }}</td>
+              @if (canManageProducts()) {
+                <td class="actions-cell">
+                  <button type="button" class="btn-sm" (click)="startEdit(item)" [disabled]="saving()">
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-sm btn-danger"
+                    (click)="deleteProduct(item)"
+                    [disabled]="saving()"
+                  >
+                    Delete
+                  </button>
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="canManageProducts() ? 7 : 6" class="empty">
+                No products found.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

@@ -18,7 +18,9 @@ export const routes: Routes = [
     path: 'customers/profile',
     canActivate: [requireRoleGuard(['customer'])],
     loadComponent: () =>
-      import('./components/customer/customer.component').then((m) => m.CustomerComponent),
+      import('./components/customer-profile/customer-profile.component').then(
+      (m) => m.CustomerProfileComponent
+    ),
   },
   {
     path: 'customers',

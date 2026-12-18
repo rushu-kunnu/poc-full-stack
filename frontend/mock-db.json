@@ -23,8 +23,49 @@
       "password": "123",
       "role": "admin",
       "address": "Pune HQ"
+    },
+    {
+      "name": "Kcustomer",
+      "email": "kcustomer@demo.com",
+      "password": "123",
+      "role": "customer",
+      "address": "123hadapsar",
+      "id": 4
     }
   ],
-  "products": [],
-  "customers": []
+  "products": [
+    {
+      "name": "doll",
+      "description": "yeh duniya pittal  di Baby doll sone di",
+      "price": 300,
+      "stockQuantity": 50,
+      "categoryId": "1",
+      "sellerId": 3,
+      "id": 1
+    },
+    {
+      "name": "Shirt",
+      "description": "Big shirt",
+      "price": 150,
+      "stockQuantity": 30,
+      "categoryId": "1",
+      "sellerId": 3,
+      "id": 2
+    }
+  ],
+  "customers": [
+    {
+      "id": 1,
+      "name": "Aarav Customer",
+      "email": "customer@demo.com",
+      "address": "Hadapsar, Pune, 411028"
+    },
+    {
+      "id": "4",
+      "userId": 4,
+      "name": "Kcustomer",
+      "email": "kcustomer@demo.com",
+      "address": "123hadapsar, uK"
+    }
+  ]
 }

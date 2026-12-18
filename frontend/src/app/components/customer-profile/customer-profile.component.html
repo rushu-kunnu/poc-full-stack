@@ -1,0 +1,86 @@
+<section class="profile-card">
+  <div class="profile-header">
+    <div>
+      <h1>My Profile</h1>
+      <p class="subtitle">
+        Customer ID: <strong>{{ authStore.currentUser()?.id ?? '-' }}</strong>
+        · Password changes are excluded here.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="btn-ghost"
+      [disabled]="loading() || saving()"
+      (click)="fetchLatestProfile()"
+    >
+      Reload
+    </button>
+  </div>
+
+  @if (loading()) {
+    <p class="status-info">Loading profile...</p>
+  } @else {
+    <form (ngSubmit)="saveProfile()" class="profile-form">
+      <label class="field">
+        <span>Name</span>
+        <input
+          type="text"
+          name="name"
+          [ngModel]="name()"
+          (ngModelChange)="name.set($event)"
+          required
+        />
+      </label>
+
+      <label class="field">
+        <span>Email</span>
+        <input
+          type="email"
+          name="email"
+          [ngModel]="email()"
+          (ngModelChange)="email.set($event)"
+          required
+        />
+      </label>
+
+      <label class="field">
+        <span>Address</span>
+        <textarea
+          name="address"
+          rows="3"
+          [ngModel]="address()"
+          (ngModelChange)="address.set($event)"
+          placeholder="Street, area, city, PIN"
+        ></textarea>
+      </label>
+
+      @if (statusMessage(); as msg) {
+        <p class="status-ok" role="status">{{ msg }}</p>
+      }
+
+      @if (errorMessage(); as err) {
+        <p class="status-err" role="alert">{{ err }}</p>
+      }
+
+      <div class="actions">
+        <button
+          type="submit"
+          class="btn-save"
+          [disabled]="!isDirty() || saving()"
+        >
+          {{ saving() ? 'Saving...' : 'Save Changes' }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-ghost"
+          [disabled]="!isDirty() || saving()"
+          (click)="resetForm()"
+        >
+          Reset
+        </button>
+      </div>
+    </form>
+  }
+  //Shopping Cart, Orders History, Order Detail, Payment & Shipment, My Reviews
+</section>

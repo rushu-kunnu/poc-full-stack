@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable, switchMap, throwError } from 'rxjs';
+import { catchError, map, Observable, of, switchMap, throwError } from 'rxjs';
 import { AppRole, AuthUser } from '../auth/auth.store';
 
 export interface SignupPayload {
@@ -30,22 +30,57 @@ export class AuthApi {
     );
   }
 
-  signup(payload: SignupPayload): Observable<AuthUser> {
-    const cleanEmail = payload.email.trim().toLowerCase();
-    return this.http.get<AuthUser[]>(this.baseUrl, { params: { email: cleanEmail } }).pipe(
+signup(payload: SignupPayload): Observable<AuthUser> {
+  const cleanEmail = payload.email.trim().toLowerCase();
+  const requestedRole = String(payload.role ?? 'customer').trim().toLowerCase() as AuthUser['role'];
+
+  return this.http
+    .get<AuthUser[]>('http://localhost:5001/users', { params: { email: cleanEmail } })
+    .pipe(
       switchMap((existing) => {
         if (existing.length > 0) {
           return throwError(() => new Error('An account with this email already exists'));
         }
+
+        const userBody = {
+          ...payload,
+          email: cleanEmail,
+          role: requestedRole,
+        };
+
         return this.http
-          .post<AuthUser & { password?: string }>(this.baseUrl, {
-            ...payload,
-            email: cleanEmail,
-          })
+          .post<AuthUser & { password?: string }>('http://localhost:5001/users', userBody)
           .pipe(
-            map(({ password: _ignored, ...safeUser }) => safeUser)
+            switchMap((createdUser) => {
+              const { password: _ignored, ...safeUser } = createdUser;
+              const effectiveRole = String(safeUser.role ?? requestedRole).trim().toLowerCase();
+
+              if (effectiveRole !== 'customer') {
+                return of({ ...safeUser, role: effectiveRole as AuthUser['role'] });
+              }
+
+              const customerRecord = {
+                id: String(safeUser.id),
+                userId: safeUser.id,
+                name: safeUser.name,
+                email: safeUser.email,
+                address: safeUser.address ?? '',
+              };
+
+              return this.http
+                .post('http://localhost:5001/customers', customerRecord)
+                .pipe(
+                  map(() => ({ ...safeUser, role: 'customer' as const })),
+                  catchError((err) => {
+                    console.error('Failed to sync customer record to :5001/customers', err);
+                    return throwError(
+                      () => new Error('Account created, but customer profile sync failed.')
+                    );
+                  })
+                );
+            })
           );
       })
     );
-  }
+}
 }
