@@ -1,0 +1,1 @@
+import{Aa as o,Pa as n,Qa as p,Ya as c}from"./chunk-2MRVCXPP.js";var r=class e{static \u0275fac=function(t){return new(t||e)};static \u0275cmp=o({type:e,selectors:[["app-product"]],decls:2,vars:0,template:function(t,a){t&1&&(n(0,"p"),c(1,"product works!"),p())},encapsulation:2})};export{r as ProductComponent};

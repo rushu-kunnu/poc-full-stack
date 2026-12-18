@@ -1,0 +1,40 @@
+<section class="auth-card">
+  <h1>Login</h1>
+  <p class="hint">Demo accounts: customerdemo.com, sellerdemo.com, admindemo.com (password: 123)</p>
+
+  <form (ngSubmit)="onSubmit()" class="auth-form">
+    <label class="field">
+      <span>Email</span>
+      <input
+        type="email"
+        name="email"
+        [ngModel]="email()"
+        (ngModelChange)="email.set($event)"
+        required
+      />
+    </label>
+
+    <label class="field">
+      <span>Password</span>
+      <input
+        type="password"
+        name="password"
+        [ngModel]="password()"
+        (ngModelChange)="password.set($event)"
+        required
+      />
+    </label>
+
+    @if (errorMessage(); as msg) {
+      <p class="error-text" role="alert">{{ msg }}</p>
+    }
+
+    <button type="submit" class="btn-primary" [disabled]="loading()">
+      {{ loading() ? 'Signing in...' : 'Login' }}
+    </button>
+  </form>
+
+  <p class="switch-auth">
+    New here? <a routerLink="/signup">Create an account</a>
+  </p>
+</section>

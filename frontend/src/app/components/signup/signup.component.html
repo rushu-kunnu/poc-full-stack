@@ -1,0 +1,73 @@
+<section class="auth-card">
+  <h1>Create Account</h1>
+
+  <form (ngSubmit)="onSubmit()" class="auth-form">
+    <label class="field">
+      <span>Name</span>
+      <input
+        type="text"
+        name="name"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event)"
+        required
+      />
+    </label>
+
+    <label class="field">
+      <span>Email</span>
+      <input
+        type="email"
+        name="email"
+        [ngModel]="email()"
+        (ngModelChange)="email.set($event)"
+        required
+      />
+    </label>
+
+    <label class="field">
+      <span>Password</span>
+      <input
+        type="password"
+        name="password"
+        [ngModel]="password()"
+        (ngModelChange)="password.set($event)"
+        required
+      />
+    </label>
+
+    <label class="field">
+      <span>Role</span>
+      <select
+        name="role"
+        [ngModel]="role()"
+        (ngModelChange)="role.set($event)"
+      >
+        <option value="customer">Customer</option>
+        <option value="seller">Seller</option>
+        <option value="admin">Admin</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Address (optional)</span>
+      <input
+        type="text"
+        name="address"
+        [ngModel]="address()"
+        (ngModelChange)="address.set($event)"
+      />
+    </label>
+
+    @if (errorMessage(); as msg) {
+      <p class="error-text" role="alert">{{ msg }}</p>
+    }
+
+    <button type="submit" class="btn-primary" [disabled]="loading()">
+      {{ loading() ? 'Creating account...' : 'Sign Up' }}
+    </button>
+  </form>
+
+  <p class="switch-auth">
+    Already have an account? <a routerLink="/login">Login</a>
+  </p>
+</section>

@@ -1,0 +1,30 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Aarav Customer",
+      "email": "customer@demo.com",
+      "password": "123",
+      "role": "customer",
+      "address": "Hadapsar, Pune"
+    },
+    {
+      "id": 2,
+      "name": "Meera Seller",
+      "email": "seller@demo.com",
+      "password": "123",
+      "role": "seller",
+      "address": "FC Road, Pune"
+    },
+    {
+      "id": 3,
+      "name": "Admin User",
+      "email": "admin@demo.com",
+      "password": "123",
+      "role": "admin",
+      "address": "Pune HQ"
+    }
+  ],
+  "products": [],
+  "customers": []
+}

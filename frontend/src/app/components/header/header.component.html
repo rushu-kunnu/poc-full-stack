@@ -1,0 +1,24 @@
+<header class="site-header">
+  <div class="header-inner">
+    <a routerLink="/" class="brand">Storefront</a>
+
+    <nav class="nav-links" aria-label="Main navigation">
+      @for (item of authStore.visibleNavItems(); track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    @if (authStore.currentUser(); as user) {
+      <div class="user-bar">
+        <span class="user-badge">{{ user.name }} ({{ user.role }})</span>
+        <button type="button" class="btn-logout" (click)="onLogout()">Logout</button>
+      </div>
+    }
+  </div>
+</header>
