@@ -31,6 +31,14 @@
       "role": "customer",
       "address": "123hadapsar",
       "id": 4
+    },
+    {
+      "name": "Kseller",
+      "email": "kseller@demo.com",
+      "password": "123",
+      "role": "seller",
+      "address": "Wagholi, kesnand",
+      "id": 5
     }
   ],
   "products": [

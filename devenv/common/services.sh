@@ -12,6 +12,14 @@ PRODUCT_PORT="${PRODUCT_PORT:-5001}"
 CUSTOMER_PORT="${CUSTOMER_PORT:-5002}"
 CLIENT_PORT="${CLIENT_PORT:-8080}"
 
+DB_PACKAGES=(
+  flask
+  flask-sqlalchemy
+  flask-migrate
+  pymysql
+  python-dotenv
+)
+
 resolve_host_python() {
   local candidate
   for candidate in python3 python; do
@@ -289,14 +297,15 @@ build_service() {
   venv_py="$(ensure_venv "$svc_dir")"
   "$venv_py" -m pip install --upgrade pip --quiet
 
+  "$venv_py" -m pip install "${DB_PACKAGES[@]}"
   if [ -f "$svc_dir/requirements.txt" ]; then
     "$venv_py" -m pip install -r "$svc_dir/requirements.txt"
-  else
-    "$venv_py" -m pip install flask python-dotenv mysql-connector-python
+  elif [ -f "$svc_dir/requirement.txt" ]; then
+    "$venv_py" -m pip install -r "$svc_dir/requirement.txt"
   fi
 
   write_starter_api_app "$svc_name" "$svc_dir/app.py" "$default_port"
-  echo "$svc_name -> Flask ready"
+  echo "$svc_name -> Flask + SQLAlchemy + Migrate + PyMySQL ready"
 }
 
 build_all() {
@@ -307,6 +316,14 @@ build_all() {
 
 ensure_logs_dir() {
   mkdir -p "$LOGS_DIR"
+}
+
+stop_pid() {
+  local pid="$1"
+  if kill -0 "$pid" 2>/dev/null; then
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+  fi
 }
 
 run_one() {
@@ -325,13 +342,15 @@ run_one() {
       venv_py="$(resolve_venv_python "$SERVICES_DIR/product/.venv")"
       log_file="$LOGS_DIR/product.log"
       echo "Logging product to $log_file"
-      SERVICE_NAME="product" PORT="$PRODUCT_PORT" PYTHONUNBUFFERED=1 exec "$venv_py" "$SERVICES_DIR/product/app.py" >>"$log_file" 2>&1
+      cd "$SERVICES_DIR/product"
+      SERVICE_NAME="product" PORT="$PRODUCT_PORT" FLASK_APP="app:app" PYTHONUNBUFFERED=1 exec "$venv_py" "$SERVICES_DIR/product/app.py" >>"$log_file" 2>&1
       ;;
     customer)
       venv_py="$(resolve_venv_python "$SERVICES_DIR/customer/.venv")"
       log_file="$LOGS_DIR/customer.log"
       echo "Logging customer to $log_file"
-      SERVICE_NAME="customer" PORT="$CUSTOMER_PORT" PYTHONUNBUFFERED=1 exec "$venv_py" "$SERVICES_DIR/customer/app.py" >>"$log_file" 2>&1
+      cd "$SERVICES_DIR/customer"
+      SERVICE_NAME="customer" PORT="$CUSTOMER_PORT" FLASK_APP="app:app" PYTHONUNBUFFERED=1 exec "$venv_py" "$SERVICES_DIR/customer/app.py" >>"$log_file" 2>&1
       ;;
     *)
       echo "Unknown target: $target (use client | product | customer)" >&2
@@ -359,13 +378,22 @@ run_all() {
   product_py="$(resolve_venv_python "$SERVICES_DIR/product/.venv")"
   customer_py="$(resolve_venv_python "$SERVICES_DIR/customer/.venv")"
 
-  SERVICE_NAME="product" PORT="$PRODUCT_PORT" PYTHONUNBUFFERED=1 "$product_py" "$SERVICES_DIR/product/app.py" >>"$LOGS_DIR/product.log" 2>&1 &
+  (
+    cd "$SERVICES_DIR/product"
+    SERVICE_NAME="product" PORT="$PRODUCT_PORT" FLASK_APP="app:app" PYTHONUNBUFFERED=1 "$product_py" "$SERVICES_DIR/product/app.py" >>"$LOGS_DIR/product.log" 2>&1
+  ) &
   pids+=("$!")
 
-  SERVICE_NAME="customer" PORT="$CUSTOMER_PORT" PYTHONUNBUFFERED=1 "$customer_py" "$SERVICES_DIR/customer/app.py" >>"$LOGS_DIR/customer.log" 2>&1 &
+  (
+    cd "$SERVICES_DIR/customer"
+    SERVICE_NAME="customer" PORT="$CUSTOMER_PORT" FLASK_APP="app:app" PYTHONUNBUFFERED=1 "$customer_py" "$SERVICES_DIR/customer/app.py" >>"$LOGS_DIR/customer.log" 2>&1
+  ) &
   pids+=("$!")
 
-  SERVICE_NAME="client" PORT="$CLIENT_PORT" PYTHONUNBUFFERED=1 "$client_py" "$SERVICES_DIR/client/app.py" >>"$LOGS_DIR/client.log" 2>&1 &
+  (
+    cd "$SERVICES_DIR/client"
+    SERVICE_NAME="client" PORT="$CLIENT_PORT" PYTHONUNBUFFERED=1 "$client_py" "$SERVICES_DIR/client/app.py" >>"$LOGS_DIR/client.log" 2>&1
+  ) &
   pids+=("$!")
 
   echo "Running client (:$CLIENT_PORT), product (:$PRODUCT_PORT), and customer (:$CUSTOMER_PORT)."
